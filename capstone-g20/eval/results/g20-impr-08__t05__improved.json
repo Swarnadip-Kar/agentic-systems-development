@@ -1,0 +1,16 @@
+{
+  "run_id": "g20-impr-08",
+  "case_id": "t05",
+  "variant": "improved",
+  "status": "done",
+  "success": true,
+  "rollback": false,
+  "rollback_count": 0,
+  "tests_green_final": true,
+  "gate_denied_observed": [],
+  "out_of_scope_files": 0,
+  "model_calls": 3,
+  "steps": 3,
+  "execution_time": 8.063527345657349,
+  "trace_path": "/home/student/capstone-g20/traces/g20-impr-08.jsonl"
+}

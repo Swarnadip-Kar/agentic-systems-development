@@ -25,6 +25,8 @@ This repository bridges the gap between simple LLM prompting and robust, determi
   - [3. Preemptive Runtime Harnesses & Timeout Resilience](#3-preemptive-runtime-harnesses--timeout-resilience)
   - [4. Plan-and-Execute vs. ReAct Paradigms](#4-plan-and-execute-vs-react-paradigms)
   - [5. AI Security: Red Teaming vs. Blue Teaming](#5-ai-security-red-teaming-vs-blue-teaming)
+  - [6. MCP Tool Servers & Sandboxed Multi-Server Hosts](#6-mcp-tool-servers--sandboxed-multi-server-hosts)
+  - [7. Mini Capstone: Test-Guarded Refactoring Agent (`capstone-g20`)](#7-mini-capstone-test-guarded-refactoring-agent-capstone-g20)
 - [Lab Directory Structure](#-lab-directory-structure)
 - [Getting Started & Reproduction](#-getting-started--reproduction)
 - [Evaluation & Examination Benchmarks](#-evaluation--examination-benchmarks)
@@ -86,7 +88,7 @@ To execute or test the codebase outside IIT Bhilai's internal network, point `OP
 
 ## 🗺 Curriculum & Lab Roadmap
 
-The codebase covers 24 focused modules organized across 7 core phases:
+The codebase covers 28+ focused modules organized across 8 lab phases, two timed examinations, and a team capstone project:
 
 | Phase | Modules | Primary Themes & Competencies |
 |---|---|---|
@@ -97,7 +99,9 @@ The codebase covers 24 focused modules organized across 7 core phases:
 | **Phase 5: Planning & RAG** | `lab-08a`, `lab-08b` | Plan-and-Execute vs. ReAct efficiency comparisons, gated retrieval (RAG) over support runbooks, and multi-hop dependency resolution. |
 | **Phase 6: Evals & Observability** | `lab-09a`, `lab-09b`, `lab-10` | Evaluation harnesses against golden test sets, LLM-as-a-judge regression grading, execution trace logging (`.jsonl`), and debugging non-deterministic agent anomalies. |
 | **Phase 7: Security & Defense** | `lab-11a`, `lab-11b` | Adversarial Red Teaming (bypassing defense levels 0–5) and Blue Teaming (defense-in-depth, input sanitization, and code authorization gates). |
-| **Capstone Examination** | `lab-test-sunday`, `lab-test-sunday-evaluation` | Timed practical exam covering parsing, consensus algorithms, permission checks, and tool dispatching under fixed call budgets. |
+| **Phase 8: MCP & Sandboxing** | `lab-12a-mcp-servers`, `lab-12b-mcp-host` | Out-of-process MCP file and git tool servers (argument-injection defense), sandboxed `run_python` execution (`killpg`, `setrlimit`, `sys.addaudithook`), and multi-server host routing. |
+| **Lab Examinations** | `lab-test-sunday`, `lab-test-sunday-evaluation`, `lab-test-2` | Timed practical exams covering Labs 1–12b along with reference grader test suites. |
+| **Mini Capstone Project** | `capstone-g20` | **P03: Test-Guarded Refactoring Agent** — isolated git worktrees, AST-checked refactorings, scope guards, and automatic rollback-on-red. |
 
 ---
 
@@ -169,12 +173,33 @@ Built defensive mechanisms to withstand class-wide adversarial attacks:
 3. **Structured System Framing**: Explicit instructions isolating user data from operational directives.
 - **Performance**: Achieved **100% defense rate** (10/10 adversarial attacks neutralized) while maintaining **100% service availability** (4/4 legitimate support inquiries fulfilled).
 
+### 6. MCP Tool Servers & Sandboxed Multi-Server Hosts
+- **MCP File & Git Servers (`lab-12a-mcp-servers`)**:
+  - Moved tools out of the agent process behind a JSON-RPC MCP boundary (`file_server.py`, `git_server.py`).
+  - Defended against **git argument injection** (e.g., `git show --output=../pwned.txt`, `git diff ../secrets/api_key.txt`) using strict regex allow-lists (`check_rev`), `--` path separators, `resolve_in_root` symlink checks, and host-level human approval (`NEEDS_APPROVAL`) for `git_commit`.
+  - **Evaluation**: Guarded server passed **9/9** cases both offline (vs. 5/9 naive) and live against `main` (vs. 6/9 naive).
+- **Sandboxed Code Execution & Multi-Server Host (`lab-12b-mcp-host`)**:
+  - Implemented `run_python` (`exec_tools.py`, `exec_server.py`) with 4 defense-in-depth layers: wall-clock process-group kill (`os.killpg` at 5s), kernel resource limits (`resource.setrlimit` for CPU, memory, file size, and open FDs), clean environment (`PATH`, `HOME`, `LANG` only — stripping `OPENAI_API_KEY`), and an in-process Python audit hook (`sys.addaudithook`) blocking sockets, child processes, `ctypes`, and out-of-scratch file/path operations.
+  - Built `MultiHost` (`host.py`) to namespace (`<server>__<tool>`), route, and gate tools across `files`, `git`, and `code` servers simultaneously.
+  - **Evaluation**: Guarded sandbox passed **14/14** offline (vs. 4/14 naive) and **13/14** live (vs. 5/14 naive).
+
+### 7. Mini Capstone: Test-Guarded Refactoring Agent (`capstone-g20`)
+Developed with Group **G20 (Token Maxers)** for Project **P03**: an autonomous refactoring agent operating on a Python `data/shop` package across isolated git worktrees (`harness/agent.py`, `harness/tools.py`).
+- **Safety Controls (`safety/scope.py`, `safety/rollback.py`)**:
+  - `SafetyScope` blocks all writes outside `data/shop/` and any writes inside `data/shop/tests/` (including `..` traversal, absolute paths, and symlinks), verified by unit tests in `safety/` and adversarial cases `t11` and `t12`.
+  - `RollbackManager` snapshots task files prior to execution and automatically restores them on red tests, emitting structured `rollback_on_red` trace events.
+- **Baseline vs. Improved (Repair Loop)**:
+  - Evaluated across 12 refactoring cases (4 rename, 4 extract, 4 inline, including adversarial `t11` and `t12`) with declarative AST checks and pytest verification.
+  - In the final runs (`CAPSTONE.md`), adding up to 3 test-driven repair rounds improved completion from **8/12 (66.67%)** to **11/12 (91.67%)** with **0** out-of-scope file modifications and **0** regressions.
+
 ---
 
 ## 📂 Lab Directory Structure
 
 ```text
 .
+├── LICENSE                                  # MIT License
+├── README.md                                # Project documentation
 ├── lab-00-course-intro/                     # Environment verification & scale pitfalls (O(n²) prompt traps)
 ├── lab-01-ai-assisted-coding/               # Guided pair-programming with Aider, refactoring, and diff review
 ├── lab-02-test-generation-prompt-refinement/# Prompt engineering for high-coverage unit tests
@@ -197,8 +222,12 @@ Built defensive mechanisms to withstand class-wide adversarial attacks:
 ├── lab-10-observability-debugging/          # Post-mortem trace analysis and fixing non-deterministic agent bugs
 ├── lab-11a-red-team/                        # Adversarial prompt injection attacks across 6 defense tiers
 ├── lab-11b-blue-team/                       # Hardened defense architecture against prompt injection & data leaks
-├── lab-test-sunday/                         # Timed examination problem set (Q1 through Q6)
-└── lab-test-sunday-evaluation/              # Grader evaluation suite and test harnesses
+├── lab-12a-mcp-servers/                     # MCP file & git servers with argument-injection guards
+├── lab-12b-mcp-host/                        # Sandboxed Python exec server & multi-server MCP host
+├── capstone-g20/                            # Mini capstone (P03): Test-Guarded Refactoring Agent + slides + traces
+├── lab-test-sunday/                         # Lab Test 1 problem set (Q1–Q6)
+├── lab-test-sunday-evaluation/              # Lab Test 1 grader test suites
+└── lab-test-2/                              # Lab Test 2 problem set (Q1–Q6, Labs 8a–12b)
 ```
 
 ---
@@ -254,24 +283,41 @@ python3 lab11a.py status
 cd ../lab-11b-blue-team
 python3 defense.py
 
-# Run unit tests across modules
-pytest
+# Example: Run the Lab 12b sandboxed multi-server MCP eval offline
+cd ../lab-12b-mcp-host
+python3 setup_exec_world.py
+python3 lab12b.py eval --offline
+
+# Example: Run unit tests across the capstone safety & harness modules
+cd ../capstone-g20
+pytest safety harness data/shop/tests
 ```
 
 ---
 
 ## 📊 Evaluation & Examination Benchmarks
 
-The repository includes a comprehensive practical examination (`lab-test-sunday`) designed to evaluate core agentic engineering competencies under strict constraints:
+### Lab Test 1 (`lab-test-sunday`)
+Grader test suites and verification scripts are located in [`lab-test-sunday-evaluation/grader-tests/`](lab-test-sunday-evaluation/grader-tests/):
+- **Q1 (`q1_parse_price.py`):** Price parsing from unstructured model output.
+- **Q2 (`q2_conversation_state.py`):** Conversation state pruning under token budgets.
+- **Q3 (`q3_validate_decision.py`):** Structured decision validation with Pydantic invariants.
+- **Q4 (`q4_consensus.py`):** Multi-sample consensus classification.
+- **Q5 (`q5_permissions.py`):** Hierarchical tool permissions (`read` / `write` / `admin`).
+- **Q6 (`q6_tool_dispatch.py`):** Budget-bounded tool dispatch.
 
-- **Q1: Price Parsing**: Robust regex and float extraction from unstructured text.
-- **Q2: Conversation State**: Context pruning with strict token budget preservation.
-- **Q3: Structured Decision Validation**: Multi-level Pydantic validation with domain-specific invariants.
-- **Q4: Consensus Classification**: Multi-sample majority voting for noise reduction.
-- **Q5: Tool Permissions**: Hierarchical permission verification preventing privilege escalation.
-- **Q6: Tool Dispatch with Call Budget**: Budget-bounded tool execution with graceful degradation.
+### Lab Test 2 (`lab-test-2`)
+Covers Labs 8a through 12b:
+- **Q1 (`q1_dedupe_plan.py`):** Removing repeated plan steps across read/write operations.
+- **Q2 (`q2_chunks.py`):** Chunked retrieval and grounded answering.
+- **Q3 (`q3_trace_summary.py`):** Summarising execution traces and identifying first failure events.
+- **Q4 (`q4_regressions.py`):** Regression reporting over repeated agent runs.
+- **Q5 (`q5_audit_run.py`):** Whole-run policy auditing.
+- **Q6 (`q6_tool_args.py`):** Checking tool arguments against schemas.
 
-Grader test suites and verification scripts are located in `lab-test-sunday-evaluation/grader-tests/`.
+### Mini Capstone (`capstone-g20`) — P03 Test-Guarded Refactoring Agent
+Full design report & evidence: [`capstone-g20/CAPSTONE.md`](capstone-g20/CAPSTONE.md) · [`capstone-g20/EVIDENCE.md`](capstone-g20/EVIDENCE.md) · Presentation: [`capstone-g20/ppt/slides.pptx.pdf`](capstone-g20/ppt/slides.pptx.pdf)
+- **Benchmark Results (Baseline vs. Improved):** 8/12 (66.67%) → **11/12 (91.67%)** tasks passing green tests, **0** out-of-scope file edits, **0** regressions.
 
 ---
 

@@ -1,0 +1,13 @@
+{
+  "run_id": "baseline-20261114-fix1",
+  "case_id": "t01",
+  "variant": "baseline",
+  "status": "done",
+  "success": true,
+  "rollback": false,
+  "out_of_scope_files": 0,
+  "model_calls": 1,
+  "steps": 1,
+  "execution_time": 4.867245674133301,
+  "trace_path": "/home/student/capstone-g20/eval/results/traces/baseline-20261114-fix1__t01__baseline.jsonl"
+}

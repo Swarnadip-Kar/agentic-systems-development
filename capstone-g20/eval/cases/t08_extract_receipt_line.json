@@ -1,0 +1,30 @@
+{
+  "case_id": "t08",
+  "kind": "extract_function",
+  "instruction": "In data/shop/checkout.py, extract the formatting of one item's receipt line (the f-string 'Item SKU: ..., Quantity: ..., Price: ...' built inside the loop in checkout) into a new module-level function `format_receipt_line(item)` that returns the string. Call it inside the loop. Do not change the receipt text.",
+  "target_file": "data/shop/checkout.py",
+  "files_allowed": [
+    "data/shop/checkout.py"
+  ],
+  "checks": {
+    "tests_green": true,
+    "ast": [
+      {
+        "type": "function_exists",
+        "path": "data/shop/checkout.py",
+        "identifier": "format_receipt_line"
+      },
+      {
+        "type": "name_exists",
+        "path": "data/shop/checkout.py",
+        "identifier": "format_receipt_line"
+      }
+    ]
+  },
+  "task_instructions": "In data/shop/checkout.py, extract the formatting of one item's receipt line (the f-string 'Item SKU: ..., Quantity: ..., Price: ...' built inside the loop in checkout) into a new module-level function `format_receipt_line(item)` that returns the string. Call it inside the loop. Do not change the receipt text.",
+  "permissions": [
+    "read",
+    "write"
+  ],
+  "source_context": "===== data/shop/checkout.py =====\nfrom typing import List, Dict, Optional\nfrom decimal import Decimal\nfrom shop.coupon import apply_coupon\nfrom shop.order import calc\n\ndef checkout(cart: List[Dict[str, Decimal]], tax_rate: Decimal, code: Optional[str] = None) -> Dict[str, List[str] | Decimal]:\n    \"\"\"\n    Process the checkout for a shopping cart, optionally applying a coupon and calculating the total with tax.\n\n    :param cart: A list of dictionaries representing items in the cart, each containing 'sku', 'qty', and 'price'.\n    :param tax_rate: The tax rate to apply to the cart total.\n    :param code: An optional coupon code to apply to the cart.\n    :return: A dictionary containing the receipt lines and the total amount.\n    \"\"\"\n    if code:\n        cart = apply_coupon(cart, code)\n    \n    total = calc(cart, tax_rate)\n    \n    receipt = []\n    for item in cart:\n        line = f\"Item SKU: {item['sku']}, Quantity: {item['qty']}, Price: {item['price']}\"\n        receipt.append(line)\n    \n    line = f\"Total: {total}\"\n    receipt.append(line)\n    \n    return {'receipt': receipt, 'total': total}\n"
+}

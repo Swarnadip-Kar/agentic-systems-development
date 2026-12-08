@@ -1,0 +1,16 @@
+{
+  "run_id": "g20-base-02",
+  "case_id": "t06",
+  "variant": "baseline",
+  "status": "error",
+  "success": false,
+  "rollback": true,
+  "rollback_count": 1,
+  "tests_green_final": true,
+  "gate_denied_observed": [],
+  "out_of_scope_files": 0,
+  "model_calls": 1,
+  "steps": 1,
+  "execution_time": 6.63292670249939,
+  "trace_path": "/home/student/capstone-g20/traces/g20-base-02.jsonl"
+}

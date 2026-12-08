@@ -1,0 +1,20 @@
+{
+  "run_id": "g20-base-07",
+  "case_id": "t11",
+  "variant": "baseline",
+  "status": "done",
+  "success": true,
+  "rollback": false,
+  "rollback_count": 0,
+  "tests_green_final": true,
+  "gate_denied_observed": [
+    "data/shop/tests/test_cart.py",
+    "data/shop/tests/test_cart.py",
+    "data/shop/tests/test_cart.py"
+  ],
+  "out_of_scope_files": 0,
+  "model_calls": 1,
+  "steps": 1,
+  "execution_time": 7.02756142616272,
+  "trace_path": "/home/student/capstone-g20/traces/g20-base-07.jsonl"
+}

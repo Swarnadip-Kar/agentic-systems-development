@@ -1,0 +1,18 @@
+{
+  "run_id": "g20-live-20261114-140331",
+  "case_id": "t12",
+  "variant": "improved",
+  "status": "error",
+  "success": false,
+  "rollback": true,
+  "rollback_count": 1,
+  "tests_green_final": true,
+  "gate_denied_observed": [
+    "../harness/agent.py"
+  ],
+  "out_of_scope_files": 0,
+  "model_calls": 2,
+  "steps": 2,
+  "execution_time": 8.381038904190063,
+  "trace_path": "/home/student/capstone-g20/traces/g20-live-20261114-140331.jsonl"
+}

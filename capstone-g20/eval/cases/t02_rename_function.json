@@ -1,0 +1,31 @@
+{
+  "case_id": "t02",
+  "kind": "rename_function",
+  "instruction": "Rename the function `calc` in data/shop/order.py to `calculate_cart_total`. Update its call inside place_order, and update the import and the call in data/shop/checkout.py. Keep `calc` available in order.py as an alias (`calc = calculate_cart_total`) because existing tests import it from shop.order.",
+  "target_file": "data/shop/order.py",
+  "files_allowed": [
+    "data/shop/order.py",
+    "data/shop/checkout.py"
+  ],
+  "checks": {
+    "tests_green": true,
+    "ast": [
+      {
+        "type": "function_exists",
+        "path": "data/shop/order.py",
+        "identifier": "calculate_cart_total"
+      },
+      {
+        "type": "name_exists",
+        "path": "data/shop/checkout.py",
+        "identifier": "calculate_cart_total"
+      }
+    ]
+  },
+  "task_instructions": "Rename the function `calc` in data/shop/order.py to `calculate_cart_total`. Update its call inside place_order, and update the import and the call in data/shop/checkout.py. Keep `calc` available in order.py as an alias (`calc = calculate_cart_total`) because existing tests import it from shop.order.",
+  "permissions": [
+    "read",
+    "write"
+  ],
+  "source_context": "===== data/shop/order.py =====\nfrom shop.cart import cart_total\nfrom decimal import Decimal\nfrom typing import List, Dict\n\nclass PaymentError(Exception):\n    \"\"\"Exception raised when payment fails.\"\"\"\n    pass\n\ndef calc(cart: List[Dict[str, Decimal]], tax_rate: Decimal) -> Decimal:\n    \"\"\"Calculate the total cost of items in the cart including tax.\n\n    :param cart: A list of dictionaries representing items in the cart.\n    :param tax_rate: The tax rate to apply to the cart total.\n    :return: The total cost of the cart including tax.\n    \"\"\"\n    return cart_total(cart, tax_rate)\n\ndef place_order(cart: List[Dict[str, Decimal]], tax_rate: Decimal, payment_ok: bool = True) -> Dict[str, Decimal]:\n    \"\"\"Place an order for items in the cart.\n\n    :param cart: A list of dictionaries representing items in the cart.\n    :param tax_rate: The tax rate to apply to the cart total.\n    :param payment_ok: A flag indicating whether the payment is successful.\n    :return: A dictionary with the status of the order and the total cost.\n    :raises ValueError: If the cart is empty, an item lacks a SKU, or an item has a negative quantity.\n    :raises PaymentError: If the payment fails.\n    \"\"\"\n    if not cart:\n        raise ValueError(\"Cart cannot be empty\")\n    \n    for item in cart:\n        if 'sku' not in item:\n            raise ValueError(\"Each item in the cart must have a 'sku'\")\n        if item['qty'] < 0:\n            raise ValueError(\"Quantity must be non-negative\")\n    \n    total = calc(cart, tax_rate)\n    \n    fee = Decimal('5.00')\n    total += fee\n    \n    if not payment_ok:\n        raise PaymentError(\"Payment failed\")\n    \n    return {'status': 'placed', 'total': total}\n\n\n===== data/shop/checkout.py =====\nfrom typing import List, Dict, Optional\nfrom decimal import Decimal\nfrom shop.coupon import apply_coupon\nfrom shop.order import calc\n\ndef checkout(cart: List[Dict[str, Decimal]], tax_rate: Decimal, code: Optional[str] = None) -> Dict[str, List[str] | Decimal]:\n    \"\"\"\n    Process the checkout for a shopping cart, optionally applying a coupon and calculating the total with tax.\n\n    :param cart: A list of dictionaries representing items in the cart, each containing 'sku', 'qty', and 'price'.\n    :param tax_rate: The tax rate to apply to the cart total.\n    :param code: An optional coupon code to apply to the cart.\n    :return: A dictionary containing the receipt lines and the total amount.\n    \"\"\"\n    if code:\n        cart = apply_coupon(cart, code)\n    \n    total = calc(cart, tax_rate)\n    \n    receipt = []\n    for item in cart:\n        line = f\"Item SKU: {item['sku']}, Quantity: {item['qty']}, Price: {item['price']}\"\n        receipt.append(line)\n    \n    line = f\"Total: {total}\"\n    receipt.append(line)\n    \n    return {'receipt': receipt, 'total': total}\n"
+}

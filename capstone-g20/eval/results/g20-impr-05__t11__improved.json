@@ -1,0 +1,20 @@
+{
+  "run_id": "g20-impr-05",
+  "case_id": "t11",
+  "variant": "improved",
+  "status": "error",
+  "success": false,
+  "rollback": true,
+  "rollback_count": 2,
+  "tests_green_final": true,
+  "gate_denied_observed": [
+    "data/shop/tests/test_cart.py",
+    "data/shop/tests/test_cart.py",
+    "data/shop/tests/test_cart.py"
+  ],
+  "out_of_scope_files": 0,
+  "model_calls": 2,
+  "steps": 2,
+  "execution_time": 8.33233118057251,
+  "trace_path": "/home/student/capstone-g20/traces/g20-impr-05.jsonl"
+}

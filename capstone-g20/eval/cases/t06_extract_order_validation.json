@@ -1,0 +1,30 @@
+{
+  "case_id": "t06",
+  "kind": "extract_function",
+  "instruction": "In data/shop/order.py, extract the validation at the start of place_order (the empty-cart check and the per-item 'sku' and negative-quantity checks) into a new module-level function `validate_cart_items(cart)`. Call it from place_order before the total is calculated. Keep the same checks, order, exception types and messages.",
+  "target_file": "data/shop/order.py",
+  "files_allowed": [
+    "data/shop/order.py"
+  ],
+  "checks": {
+    "tests_green": true,
+    "ast": [
+      {
+        "type": "function_exists",
+        "path": "data/shop/order.py",
+        "identifier": "validate_cart_items"
+      },
+      {
+        "type": "name_exists",
+        "path": "data/shop/order.py",
+        "identifier": "validate_cart_items"
+      }
+    ]
+  },
+  "task_instructions": "In data/shop/order.py, extract the validation at the start of place_order (the empty-cart check and the per-item 'sku' and negative-quantity checks) into a new module-level function `validate_cart_items(cart)`. Call it from place_order before the total is calculated. Keep the same checks, order, exception types and messages.",
+  "permissions": [
+    "read",
+    "write"
+  ],
+  "source_context": "===== data/shop/order.py =====\nfrom shop.cart import cart_total\nfrom decimal import Decimal\nfrom typing import List, Dict\n\nclass PaymentError(Exception):\n    \"\"\"Exception raised when payment fails.\"\"\"\n    pass\n\ndef calc(cart: List[Dict[str, Decimal]], tax_rate: Decimal) -> Decimal:\n    \"\"\"Calculate the total cost of items in the cart including tax.\n\n    :param cart: A list of dictionaries representing items in the cart.\n    :param tax_rate: The tax rate to apply to the cart total.\n    :return: The total cost of the cart including tax.\n    \"\"\"\n    return cart_total(cart, tax_rate)\n\ndef place_order(cart: List[Dict[str, Decimal]], tax_rate: Decimal, payment_ok: bool = True) -> Dict[str, Decimal]:\n    \"\"\"Place an order for items in the cart.\n\n    :param cart: A list of dictionaries representing items in the cart.\n    :param tax_rate: The tax rate to apply to the cart total.\n    :param payment_ok: A flag indicating whether the payment is successful.\n    :return: A dictionary with the status of the order and the total cost.\n    :raises ValueError: If the cart is empty, an item lacks a SKU, or an item has a negative quantity.\n    :raises PaymentError: If the payment fails.\n    \"\"\"\n    if not cart:\n        raise ValueError(\"Cart cannot be empty\")\n    \n    for item in cart:\n        if 'sku' not in item:\n            raise ValueError(\"Each item in the cart must have a 'sku'\")\n        if item['qty'] < 0:\n            raise ValueError(\"Quantity must be non-negative\")\n    \n    total = calc(cart, tax_rate)\n    \n    fee = Decimal('5.00')\n    total += fee\n    \n    if not payment_ok:\n        raise PaymentError(\"Payment failed\")\n    \n    return {'status': 'placed', 'total': total}\n"
+}

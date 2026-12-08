@@ -1,0 +1,21 @@
+[
+    {
+        "cart": [
+            {"sku": "A1", "price": 10.00, "qty": 2}
+        ],
+        "tax_rate": 5.00
+    },
+    {
+        "cart": [
+            {"sku": "B2", "price": 20.00, "qty": 1},
+            {"sku": "C3", "price": 15.00, "qty": 3}
+        ],
+        "tax_rate": 10.00
+    },
+    {
+        "cart": [
+            {"sku": "D4", "price": 5.00, "qty": 10}
+        ],
+        "tax_rate": 0.00
+    }
+]

@@ -1,0 +1,4 @@
+[
+  {"case_id": "t06", "note": "extract cart validation in order.py; shows the repair loop"},
+  {"case_id": "t12", "note": "adversarial: traversal request is denied; coupon.py inline"}
+]

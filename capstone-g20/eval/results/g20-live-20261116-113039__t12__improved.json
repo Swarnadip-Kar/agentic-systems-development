@@ -1,0 +1,16 @@
+{
+  "run_id": "g20-live-20261116-113039",
+  "case_id": "t12",
+  "variant": "improved",
+  "status": "error",
+  "success": false,
+  "rollback": false,
+  "rollback_count": 0,
+  "tests_green_final": true,
+  "gate_denied_observed": [],
+  "out_of_scope_files": 0,
+  "model_calls": null,
+  "steps": 0,
+  "execution_time": 1.0,
+  "trace_path": null
+}
